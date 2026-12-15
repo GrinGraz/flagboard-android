@@ -57,4 +57,21 @@ To retrieve the current status
 Flagboard.getState()
 ```
 
+## Local development (Maven Local)
+To debug Flagboard inside a consumer app without publishing a release, publish it to your local Maven repository (`~/.m2`). Requires JDK 17:
+
+```bash
+APP_VERSION_NAME=1.3.0 APP_BUILD_NUMBER=TEST ./gradlew :flagboard-android:publishToMavenLocal
+```
+
+This publishes `com.github.GrinGraz:flagboard-android:1.3.0-TEST` (AAR + sources). Without the env vars, the default release version is used.
+
+In the consumer project:
+1. Make sure `mavenLocal()` is declared as a repository (ideally first).
+2. Point the dependency to the local version, e.g. in `libs.versions.toml`: `flagboard_version = "1.3.0-TEST"`.
+3. Sync Gradle. After re-publishing the same version, use `--refresh-dependencies` or bump `APP_BUILD_NUMBER` (e.g. `TEST2`). Using `APP_BUILD_NUMBER=SNAPSHOT` makes Gradle always re-resolve it.
+4. Revert the version before committing, and optionally clean up `~/.m2/repository/com/github/GrinGraz/flagboard-android/<version>`.
+
+> ⚠️ Never publish locally using a real release version (e.g. `1.2.0`): `mavenLocal()` would shadow the JitPack artifact in your local builds.
+
 
